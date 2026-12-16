@@ -23,6 +23,8 @@ Quicktiles and JPG Converter.
   Walnut flowing waves, Pine broad bands, Cedar weathered fibre), with grain
   intensity, knotting, colour variation and horizontal/vertical grain direction.
   Every plank gets its own seed, tone shift, ring placement and optional knots.
+  Wood is rendered with 4-sample rotated-grid supersampling (and grout-edge
+  blending) so thin ring lines and knots stay smooth instead of stair-stepped.
 - **Stone & tile** — five veining structures (Flowing veins, Fine network,
   Brecciated, Vein-cut travertine, Cleft slate) and colour mixes including
   Calacatta, Carrara, Nero Marquina, Verde Alpi, Rosso Levanto, Travertine and
@@ -42,7 +44,10 @@ Quicktiles and JPG Converter.
   Click one of the three specimen cards in the header to load an example.
 - **Layout** — the preview is pinned on the left while the settings rail (pattern,
   joints, surface and download) scrolls on the right; on tablets and phones the
-  preview sticks to the top of the screen and settings scroll beneath it.
+  preview sticks to the top of the screen and settings scroll beneath it. On
+  those small screens the preview slides out of the way once the download panel
+  comes into reach (or when you tap the chevron in the stage header), and a
+  **Show preview** pill brings it back; scrolling up shows it again automatically.
 - **Download** — PNG (lossless), JPG or WebP (with a quality slider), named
   `quicktextures-<family>-<style>-<w>x<h>-seed<seed>.<ext>`.
 
@@ -102,7 +107,10 @@ bumps the `?v=` query on `styles.css` and `app.js` in `index.html` (and on the
 - The random bond gives each course the same number of planks as *Across*, with
   randomised lengths; every course sums to the full texture width.
 - Previews never exceed 1024 px on the long side; choosing a 2048 px export draws
-  the full-size tile at download time (about a second on a laptop).
+  the full-size tile at download time (about 2–3 seconds on a laptop, mostly the
+  wood supersampling).
+- Stone keeps a single sample per pixel (its veins are soft gradients); wood uses
+  four, so a 1024 px wood preview takes roughly 150 ms to draw.
 - At 0 px divider, adjacent pieces meet directly. Their tone shifts still make
   the joints between pieces visible, just without grout.
 

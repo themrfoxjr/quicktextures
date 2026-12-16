@@ -5,7 +5,7 @@ import {
   STONE_PRESETS,
   renderTexture,
   patternDimensions,
-} from './engine.js?v=20261216a';
+} from './engine.js?v=20261216c';
 
 /* ---------------- defaults & samples ---------------- */
 
@@ -67,7 +67,10 @@ const el = {
   grainDirSeg: $('grainDirSeg'),
   specEdge: $('specEdge'), specStrengthRange: $('specStrengthRange'), specStrengthOut: $('specStrengthOut'),
   woodOnly: document.querySelectorAll('.wood-only'), stoneOnly: document.querySelectorAll('.stone-only'),
+  workspace: document.querySelector('.workspace'), output: document.querySelector('.output'),
+  exportPanel: document.querySelector('.export-panel'),
   stageMaterial: $('stageMaterial'), repeatSeg: $('repeatSeg'), stage: $('stage'),
+  stageHide: $('stageHide'), previewRestore: $('previewRestore'),
   previewCanvas: $('previewCanvas'), stageChip: $('stageChip'), stageDims: $('stageDims'),
   stageSummary: $('stageSummary'), stageTime: $('stageTime'),
   sizeSeg: $('sizeSeg'), sizeHint: $('sizeHint'),
@@ -154,6 +157,7 @@ function renderNow() {
   window.clearTimeout(savedTimer);
   updateLabels(res);
   drawPreview();
+  updatePreviewVisibility();
 }
 
 function updateLabels(res) {
@@ -415,6 +419,66 @@ async function download() {
   }, 1800);
   announce(`Downloaded ${name}.`);
 }
+
+/* ---------------- small-screen preview auto-hide ---------------- */
+
+const stickyQuery = window.matchMedia('(max-width: 1020px)');
+let previewNearBottom = false;
+let previewPinned = false;
+let previewManualHidden = false;
+let previewHidden = false;
+
+function setPreviewHidden(hidden) {
+  if (hidden === previewHidden) return;
+  previewHidden = hidden;
+  el.workspace.classList.toggle('is-preview-hidden', hidden);
+  el.previewRestore.hidden = !hidden;
+}
+
+function updatePreviewVisibility() {
+  if (!stickyQuery.matches) {
+    previewNearBottom = false;
+    previewPinned = false;
+    previewManualHidden = false;
+    setPreviewHidden(false);
+    return;
+  }
+  // Once the download panel climbs into the lower third of the screen the
+  // pinned preview would be covering controls, so it slides out of the way.
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  previewNearBottom = el.exportPanel.getBoundingClientRect().top < vh * 0.7;
+  if (!previewNearBottom) previewPinned = false;
+  setPreviewHidden(previewManualHidden || (previewNearBottom && !previewPinned));
+}
+
+let previewVisQueued = false;
+function queuePreviewVisibility() {
+  if (previewVisQueued) return;
+  previewVisQueued = true;
+  requestAnimationFrame(() => {
+    previewVisQueued = false;
+    updatePreviewVisibility();
+  });
+}
+
+el.stageHide.addEventListener('click', () => {
+  if (!stickyQuery.matches) return;
+  previewPinned = false;
+  previewManualHidden = !previewNearBottom;
+  updatePreviewVisibility();
+  if (previewHidden) el.previewRestore.focus({ preventScroll: true });
+});
+
+el.previewRestore.addEventListener('click', () => {
+  previewManualHidden = false;
+  previewPinned = previewNearBottom;
+  updatePreviewVisibility();
+  if (!previewHidden) el.stageHide.focus({ preventScroll: true });
+});
+
+window.addEventListener('scroll', queuePreviewVisibility, { passive: true });
+window.addEventListener('resize', queuePreviewVisibility);
+if (stickyQuery.addEventListener) stickyQuery.addEventListener('change', queuePreviewVisibility);
 
 /* ---------------- event wiring ---------------- */
 

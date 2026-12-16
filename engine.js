@@ -580,6 +580,15 @@ export function renderTexture(cfg, family, seed, size) {
   };
 
   const col = [0, 0, 0];
+  // Wood is supersampled on a 4-sample rotated grid so thin latewood lines,
+  // knots and fibres come out smooth instead of stair-stepped, and samples
+  // that land in the divider blend the grout colour in. Stone keeps a single
+  // centre sample: its veins are already soft and it is four times dearer.
+  const AA_GRID = [[0.375, 0.125], [0.875, 0.375], [0.625, 0.875], [0.125, 0.625]];
+  const aaPts = family === 'wood' ? AA_GRID : [[0.5, 0.5]];
+  const aaCount = aaPts.length;
+  const aaInv = 1 / aaCount;
+
   const regularSegs = [];
   const oddSegs = [];
   for (let k = 0; k < cols; k++) regularSegs.push({ x0: k * tw, len: tw, k });
@@ -604,22 +613,28 @@ export function renderTexture(cfg, family, seed, size) {
       const xStart = seg.x0;
 
       for (let y = ys; y < ye; y++) {
-        const v = (y + 0.5 - y0) / th;
-        if (g > 0) {
-          const ey = v * th;
-          if (ey < g || th - ey < g) continue;
-        }
         let idx = (y * W + xs) * 4;
         for (let x = xs; x < xe; x++, idx += 4) {
-          const u = (x + 0.5 - xStart) / seg.len;
-          if (g > 0) {
-            const ex = u * seg.len;
-            if (ex < g || seg.len - ex < g) continue;
+          let sr = 0, sg = 0, sb = 0;
+          for (let a = 0; a < aaCount; a++) {
+            const px = x + aaPts[a][0], py = y + aaPts[a][1];
+            const u = (px - xStart) / seg.len;
+            const v = (py - y0) / th;
+            let inGap = false;
+            if (g > 0) {
+              const ex = u * seg.len, ey = v * th;
+              inGap = ex < g || seg.len - ex < g || ey < g || th - ey < g;
+            }
+            if (inGap) {
+              sr += g0; sg += g1; sb += g2;
+            } else {
+              shader(u, v, col);
+              sr += col[0]; sg += col[1]; sb += col[2];
+            }
           }
-          shader(u, v, col);
-          data[idx] = col[0];
-          data[idx + 1] = col[1];
-          data[idx + 2] = col[2];
+          data[idx] = sr * aaInv;
+          data[idx + 1] = sg * aaInv;
+          data[idx + 2] = sb * aaInv;
         }
       }
     }

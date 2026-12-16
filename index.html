@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261216b">
+  <link rel="stylesheet" href="styles.css?v=20261216c">
 </head>
 <body>
   <header class="topbar">
@@ -63,10 +63,15 @@
               <p class="eyebrow">Preview</p>
               <h2 id="stageMaterial">Honey oak · Random stack</h2>
             </div>
-            <div class="seg" id="repeatSeg" role="group" aria-label="Texture repeats shown in the preview">
-              <button type="button" data-repeat="1" aria-pressed="false">1×1</button>
-              <button type="button" data-repeat="2" aria-pressed="true" class="is-active">2×2</button>
-              <button type="button" data-repeat="3" aria-pressed="false">3×3</button>
+            <div class="stage-tools">
+              <div class="seg" id="repeatSeg" role="group" aria-label="Texture repeats shown in the preview">
+                <button type="button" data-repeat="1" aria-pressed="false">1×1</button>
+                <button type="button" data-repeat="2" aria-pressed="true" class="is-active">2×2</button>
+                <button type="button" data-repeat="3" aria-pressed="false">3×3</button>
+              </div>
+              <button class="stage-hide" id="stageHide" type="button" aria-label="Hide preview" title="Hide preview">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 9 7 4.5 11.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
             </div>
           </div>
           <div class="stage" id="stage">
@@ -273,6 +278,8 @@
         </section>
       </div>
     </section>
+
+    <button class="preview-restore" id="previewRestore" type="button" hidden>Show preview</button>
   </main>
 
   <footer class="footer">
@@ -283,6 +290,6 @@
   <p class="sr-only" id="liveStatus" aria-live="polite"></p>
   <noscript><p class="noscript">Quicktextures needs JavaScript to generate and export textures in your browser.</p></noscript>
 
-  <script type="module" src="app.js?v=20261216a"></script>
+  <script type="module" src="app.js?v=20261216c"></script>
 </body>
 </html>
