@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quicktextures — tileable wood and stone textures for renders</title>
+  <meta name="description" content="Generate seamless architectural textures in your browser: square or rectangular tiles, stacked, staggered or random planks, wood grain and marble veining with glossy edges. Download PNG, JPG or WebP.">
+  <meta name="theme-color" content="#181714">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261216a">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="Quicktextures home">
+      <svg class="wordmark-mark" width="21" height="20" viewBox="0 0 24 22" aria-hidden="true">
+        <rect x="0" y="0" width="11" height="9.5" fill="currentColor"/>
+        <rect x="13" y="0" width="11" height="9.5" fill="currentColor"/>
+        <rect x="-5" y="12.5" width="11" height="9.5" fill="currentColor"/>
+        <rect x="8" y="12.5" width="11" height="9.5" fill="#c8371c"/>
+        <rect x="21" y="12.5" width="8" height="9.5" fill="currentColor"/>
+      </svg>
+      <span>quicktextures</span>
+    </a>
+    <dl class="spec" aria-label="Tool facts">
+      <div><dt>Runs</dt><dd>on your device</dd></div>
+      <div><dt>Tile</dt><dd>1024 px default</dd></div>
+      <div><dt>Export</dt><dd>PNG · JPG · WebP</dd></div>
+    </dl>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">1page tool · surface generator</p>
+        <h1 id="heroTitle">Make the surface.</h1>
+        <p class="lede">Seamless wood and stone textures for architectural renders. Set the bond, tune the grain or veining, and download a tile that repeats cleanly.</p>
+        <p class="aside">Squares, bricks or random planks · drawn live in your browser · nothing is uploaded.</p>
+      </div>
+      <div class="hero-art" id="heroArt" role="group" aria-label="Example surfaces">
+        <button class="specimen spec-1" type="button" data-sample="oak" aria-label="Load the honey oak random plank example">
+          <canvas data-sample-canvas="oak" width="360" height="240"></canvas>
+          <span class="specimen-cap"><b>Honey oak</b><em>random</em></span>
+        </button>
+        <button class="specimen spec-2" type="button" data-sample="carrara" aria-label="Load the Carrara tile example">
+          <canvas data-sample-canvas="carrara" width="360" height="240"></canvas>
+          <span class="specimen-cap"><b>Carrara</b><em>stacked</em></span>
+        </button>
+        <button class="specimen spec-3" type="button" data-sample="nero" aria-label="Load the Nero Marquina staggered tile example">
+          <canvas data-sample-canvas="nero" width="360" height="240"></canvas>
+          <span class="specimen-cap"><b>Nero Marquina</b><em>staggered</em></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Texture builder">
+      <form class="controls" id="controls" autocomplete="off" novalidate>
+        <!-- 01 pattern -->
+        <section class="panel">
+          <header class="panel-head">
+            <span class="panel-num">01</span>
+            <div class="panel-title"><h2>Pattern</h2><p>Bond and module size</p></div>
+          </header>
+          <div class="panel-body">
+            <div class="control">
+              <span class="control-label" id="bondLabel">Bond</span>
+              <div class="seg seg-3" id="layoutSeg" role="group" aria-labelledby="bondLabel">
+                <button type="button" data-layout="stack">Stack</button>
+                <button type="button" data-layout="staggered">Staggered</button>
+                <button type="button" data-layout="random">Random</button>
+              </div>
+              <p class="hint" id="layoutHint"></p>
+            </div>
+            <div class="control">
+              <span class="control-label">Module size</span>
+              <div class="input-pair">
+                <label class="num-field"><span>Width</span><input id="tileW" type="number" min="1" max="2000" step="1" inputmode="numeric" value="180" aria-label="Module width in centimetres"><em>cm</em></label>
+                <label class="num-field"><span>Height</span><input id="tileH" type="number" min="1" max="2000" step="1" inputmode="numeric" value="20" aria-label="Module height in centimetres"><em>cm</em></label>
+              </div>
+              <div class="input-pair">
+                <label class="num-field"><span>Across</span><input id="cols" type="number" min="1" max="40" step="1" inputmode="numeric" value="2" aria-label="Modules across the texture"><em>pcs</em></label>
+                <label class="num-field"><span>Down</span><input id="rows" type="number" min="1" max="40" step="1" inputmode="numeric" value="8" aria-label="Rows of modules in the texture"><em>rows</em></label>
+              </div>
+              <p class="hint" id="patternHint"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 joints -->
+        <section class="panel">
+          <header class="panel-head">
+            <span class="panel-num">02</span>
+            <div class="panel-title"><h2>Joints</h2><p>Divider colour and width</p></div>
+          </header>
+          <div class="panel-body">
+            <div class="control">
+              <div class="range-head">
+                <label for="jointRange" class="control-label">Divider width</label>
+                <output id="jointOut" for="jointRange">2 px</output>
+              </div>
+              <input type="range" id="jointRange" min="0" max="24" step="0.5" value="2">
+              <p class="hint">Shown at 1024 px and scaled with the output size.</p>
+            </div>
+            <div class="control">
+              <label class="color-field" for="jointColor">
+                <span class="control-label">Divider colour</span>
+                <span class="color-chip"><input type="color" id="jointColor" value="#2b2118"><code id="jointHex">#2B2118</code></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 surface -->
+        <section class="panel">
+          <header class="panel-head">
+            <span class="panel-num">03</span>
+            <div class="panel-title"><h2>Surface</h2><p>Material, tone and finish</p></div>
+          </header>
+          <div class="panel-body">
+            <div class="control">
+              <span class="control-label" id="familyLabel">Material family</span>
+              <div class="seg seg-2" id="familySeg" role="group" aria-labelledby="familyLabel">
+                <button type="button" data-family="wood">Wood</button>
+                <button type="button" data-family="stone">Stone &amp; tile</button>
+              </div>
+            </div>
+
+            <div class="control">
+              <span class="control-label">Quick mixes</span>
+              <div class="preset-grid" id="presetGrid" role="group" aria-label="Quick material mixes"></div>
+            </div>
+
+            <div class="control">
+              <span class="control-label" id="styleLabel">Grain</span>
+              <div class="style-grid" id="styleGrid" role="group" aria-labelledby="styleLabel"></div>
+            </div>
+
+            <div class="control color-row">
+              <label class="color-field" for="baseColor">
+                <span class="control-label">Base colour</span>
+                <span class="color-chip"><input type="color" id="baseColor" value="#b98a56"><code id="baseHex">#B98A56</code></span>
+              </label>
+              <label class="color-field" for="veinColor" id="veinField">
+                <span class="control-label">Vein colour</span>
+                <span class="color-chip"><input type="color" id="veinColor" value="#b08d4f"><code id="veinHex">#B08D4F</code></span>
+              </label>
+            </div>
+
+            <div class="control">
+              <div class="range-head">
+                <label for="intensityRange" class="control-label" id="intensityLabel">Grain intensity</label>
+                <output id="intensityOut" for="intensityRange">64%</output>
+              </div>
+              <input type="range" id="intensityRange" min="0" max="100" step="1" value="64">
+            </div>
+
+            <div class="control wood-only" id="knotsControl">
+              <div class="range-head">
+                <label for="knotsRange" class="control-label">Knotting</label>
+                <output id="knotsOut" for="knotsRange">24%</output>
+              </div>
+              <input type="range" id="knotsRange" min="0" max="100" step="1" value="24">
+            </div>
+
+            <div class="control stone-only" id="veinWidthControl" hidden>
+              <div class="range-head">
+                <label for="veinWidthRange" class="control-label">Vein thickness</label>
+                <output id="veinWidthOut" for="veinWidthRange">48%</output>
+              </div>
+              <input type="range" id="veinWidthRange" min="0" max="100" step="1" value="48">
+            </div>
+
+            <div class="control">
+              <div class="range-head">
+                <label for="variationRange" class="control-label">Colour variation</label>
+                <output id="variationOut" for="variationRange">9%</output>
+              </div>
+              <input type="range" id="variationRange" min="0" max="30" step="1" value="9">
+              <p class="hint" id="variationHint">Slight tone shifts between pieces.</p>
+            </div>
+
+            <div class="control wood-only" id="grainDirControl">
+              <span class="control-label" id="grainDirLabel">Grain direction</span>
+              <div class="seg seg-2" id="grainDirSeg" role="group" aria-labelledby="grainDirLabel">
+                <button type="button" data-dir="horizontal">Horizontal</button>
+                <button type="button" data-dir="vertical">Vertical</button>
+              </div>
+            </div>
+
+            <div class="control stone-only" id="specControl" hidden>
+              <label class="switch">
+                <input type="checkbox" id="specEdge">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-text"><b>Specular edge</b><small>Polished bevel highlight on every tile</small></span>
+              </label>
+              <div class="range-head range-sub">
+                <label for="specStrengthRange" class="control-label">Edge shine</label>
+                <output id="specStrengthOut" for="specStrengthRange">55%</output>
+              </div>
+              <input type="range" id="specStrengthRange" min="0" max="100" step="1" value="55">
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <div class="output">
+        <section class="stage-panel" aria-labelledby="stageMaterial">
+          <div class="stage-head">
+            <div class="stage-heading">
+              <p class="eyebrow">Preview</p>
+              <h2 id="stageMaterial">Honey oak · Random stack</h2>
+            </div>
+            <div class="seg" id="repeatSeg" role="group" aria-label="Texture repeats shown in the preview">
+              <button type="button" data-repeat="1" aria-pressed="false">1×1</button>
+              <button type="button" data-repeat="2" aria-pressed="true" class="is-active">2×2</button>
+              <button type="button" data-repeat="3" aria-pressed="false">3×3</button>
+            </div>
+          </div>
+          <div class="stage" id="stage">
+            <canvas id="previewCanvas" aria-label="Preview of the generated texture, repeated to show the seams."></canvas>
+            <span class="stage-chip" id="stageChip">Seamless tile</span>
+            <span class="stage-dims" id="stageDims">1024 × 501 px</span>
+          </div>
+          <div class="stage-foot">
+            <p id="stageSummary">—</p>
+            <p class="stage-time" id="stageTime"></p>
+          </div>
+        </section>
+
+        <section class="export-panel" aria-labelledby="exportTitle">
+          <h2 class="sr-only" id="exportTitle">Download</h2>
+          <div class="export-col">
+            <h3>Output size</h3>
+            <div class="seg" id="sizeSeg" role="group" aria-label="Output size on the longest side">
+              <button type="button" data-size="512" aria-pressed="false">512<small>px</small></button>
+              <button type="button" data-size="1024" class="is-active" aria-pressed="true">1024<small>px</small></button>
+              <button type="button" data-size="2048" aria-pressed="false">2048<small>px</small></button>
+            </div>
+            <p class="hint" id="sizeHint">1024 px on the longest side; the short side follows the pattern.</p>
+          </div>
+
+          <div class="export-col">
+            <h3>File type</h3>
+            <div class="seg" id="formatSeg" role="group" aria-label="Download file type">
+              <button type="button" data-format="png" class="is-active" aria-pressed="true">PNG</button>
+              <button type="button" data-format="jpeg" aria-pressed="false">JPG</button>
+              <button type="button" data-format="webp" aria-pressed="false">WebP</button>
+            </div>
+            <div class="range-inline" id="qualityRow" hidden>
+              <label for="qualityRange">Quality</label>
+              <input type="range" id="qualityRange" min="50" max="100" step="1" value="92">
+              <output id="qualityOut" for="qualityRange">92%</output>
+            </div>
+          </div>
+
+          <div class="export-col seed-col">
+            <h3>Seed</h3>
+            <div class="seed-row">
+              <label class="num-field seed-field"><span>#</span><input id="seedInput" type="number" min="1" max="99999" step="1" inputmode="numeric" value="12" aria-label="Random seed"></label>
+              <button class="btn btn-ghost btn-sm" id="shuffleBtn" type="button" title="Pick a new random seed">Shuffle</button>
+            </div>
+            <p class="hint">Same seed, same planks and veins.</p>
+          </div>
+
+          <div class="download-col">
+            <button class="btn btn-accent btn-lg" id="downloadBtn" type="button">Download PNG</button>
+            <p class="export-hint" id="exportHint">—</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Textures are generated and exported on your device and never uploaded. Only the fonts come from a CDN.</p>
+    <p class="footer-credit">1page tool</p>
+  </footer>
+
+  <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+  <noscript><p class="noscript">Quicktextures needs JavaScript to generate and export textures in your browser.</p></noscript>
+
+  <script type="module" src="app.js?v=20261216a"></script>
+</body>
+</html>
