@@ -40,6 +40,9 @@ Quicktiles and JPG Converter.
   tone shifts. Shuffle picks a new one.
 - **Preview** — 1×1, 2×2 or 3×3 repeats on a dark stage to check the seams.
   Click one of the three specimen cards in the header to load an example.
+- **Layout** — the preview is pinned on the left while the settings rail (pattern,
+  joints, surface and download) scrolls on the right; on tablets and phones the
+  preview sticks to the top of the screen and settings scroll beneath it.
 - **Download** — PNG (lossless), JPG or WebP (with a quality slider), named
   `quicktextures-<family>-<style>-<w>x<h>-seed<seed>.<ext>`.
 
@@ -62,7 +65,7 @@ nothing is cut mid-stroke at the wrap.
 | File | Purpose |
 | --- | --- |
 | `index.html` | Markup: hero specimens, control schedule, stage and export panel |
-| `styles.css` | All styling (1page palette: paper, ink, safelight red; Archivo + IBM Plex Mono) |
+| `styles.css` | All styling (1page palette, pinned preview, scrolling settings rail) |
 | `engine.js` | Seeded noise, wood and stone shaders, pattern geometry, `renderTexture` |
 | `app.js` | State, control wiring, preview drawing, downloads and hero samples |
 | `favicon.svg` | Icon |

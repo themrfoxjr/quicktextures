@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261216a">
+  <link rel="stylesheet" href="styles.css?v=20261216b">
 </head>
 <body>
   <header class="topbar">
@@ -56,155 +56,6 @@
     </section>
 
     <section class="workspace" aria-label="Texture builder">
-      <form class="controls" id="controls" autocomplete="off" novalidate>
-        <!-- 01 pattern -->
-        <section class="panel">
-          <header class="panel-head">
-            <span class="panel-num">01</span>
-            <div class="panel-title"><h2>Pattern</h2><p>Bond and module size</p></div>
-          </header>
-          <div class="panel-body">
-            <div class="control">
-              <span class="control-label" id="bondLabel">Bond</span>
-              <div class="seg seg-3" id="layoutSeg" role="group" aria-labelledby="bondLabel">
-                <button type="button" data-layout="stack">Stack</button>
-                <button type="button" data-layout="staggered">Staggered</button>
-                <button type="button" data-layout="random">Random</button>
-              </div>
-              <p class="hint" id="layoutHint"></p>
-            </div>
-            <div class="control">
-              <span class="control-label">Module size</span>
-              <div class="input-pair">
-                <label class="num-field"><span>Width</span><input id="tileW" type="number" min="1" max="2000" step="1" inputmode="numeric" value="180" aria-label="Module width in centimetres"><em>cm</em></label>
-                <label class="num-field"><span>Height</span><input id="tileH" type="number" min="1" max="2000" step="1" inputmode="numeric" value="20" aria-label="Module height in centimetres"><em>cm</em></label>
-              </div>
-              <div class="input-pair">
-                <label class="num-field"><span>Across</span><input id="cols" type="number" min="1" max="40" step="1" inputmode="numeric" value="2" aria-label="Modules across the texture"><em>pcs</em></label>
-                <label class="num-field"><span>Down</span><input id="rows" type="number" min="1" max="40" step="1" inputmode="numeric" value="8" aria-label="Rows of modules in the texture"><em>rows</em></label>
-              </div>
-              <p class="hint" id="patternHint"></p>
-            </div>
-          </div>
-        </section>
-
-        <!-- 02 joints -->
-        <section class="panel">
-          <header class="panel-head">
-            <span class="panel-num">02</span>
-            <div class="panel-title"><h2>Joints</h2><p>Divider colour and width</p></div>
-          </header>
-          <div class="panel-body">
-            <div class="control">
-              <div class="range-head">
-                <label for="jointRange" class="control-label">Divider width</label>
-                <output id="jointOut" for="jointRange">2 px</output>
-              </div>
-              <input type="range" id="jointRange" min="0" max="24" step="0.5" value="2">
-              <p class="hint">Shown at 1024 px and scaled with the output size.</p>
-            </div>
-            <div class="control">
-              <label class="color-field" for="jointColor">
-                <span class="control-label">Divider colour</span>
-                <span class="color-chip"><input type="color" id="jointColor" value="#2b2118"><code id="jointHex">#2B2118</code></span>
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <!-- 03 surface -->
-        <section class="panel">
-          <header class="panel-head">
-            <span class="panel-num">03</span>
-            <div class="panel-title"><h2>Surface</h2><p>Material, tone and finish</p></div>
-          </header>
-          <div class="panel-body">
-            <div class="control">
-              <span class="control-label" id="familyLabel">Material family</span>
-              <div class="seg seg-2" id="familySeg" role="group" aria-labelledby="familyLabel">
-                <button type="button" data-family="wood">Wood</button>
-                <button type="button" data-family="stone">Stone &amp; tile</button>
-              </div>
-            </div>
-
-            <div class="control">
-              <span class="control-label">Quick mixes</span>
-              <div class="preset-grid" id="presetGrid" role="group" aria-label="Quick material mixes"></div>
-            </div>
-
-            <div class="control">
-              <span class="control-label" id="styleLabel">Grain</span>
-              <div class="style-grid" id="styleGrid" role="group" aria-labelledby="styleLabel"></div>
-            </div>
-
-            <div class="control color-row">
-              <label class="color-field" for="baseColor">
-                <span class="control-label">Base colour</span>
-                <span class="color-chip"><input type="color" id="baseColor" value="#b98a56"><code id="baseHex">#B98A56</code></span>
-              </label>
-              <label class="color-field" for="veinColor" id="veinField">
-                <span class="control-label">Vein colour</span>
-                <span class="color-chip"><input type="color" id="veinColor" value="#b08d4f"><code id="veinHex">#B08D4F</code></span>
-              </label>
-            </div>
-
-            <div class="control">
-              <div class="range-head">
-                <label for="intensityRange" class="control-label" id="intensityLabel">Grain intensity</label>
-                <output id="intensityOut" for="intensityRange">64%</output>
-              </div>
-              <input type="range" id="intensityRange" min="0" max="100" step="1" value="64">
-            </div>
-
-            <div class="control wood-only" id="knotsControl">
-              <div class="range-head">
-                <label for="knotsRange" class="control-label">Knotting</label>
-                <output id="knotsOut" for="knotsRange">24%</output>
-              </div>
-              <input type="range" id="knotsRange" min="0" max="100" step="1" value="24">
-            </div>
-
-            <div class="control stone-only" id="veinWidthControl" hidden>
-              <div class="range-head">
-                <label for="veinWidthRange" class="control-label">Vein thickness</label>
-                <output id="veinWidthOut" for="veinWidthRange">48%</output>
-              </div>
-              <input type="range" id="veinWidthRange" min="0" max="100" step="1" value="48">
-            </div>
-
-            <div class="control">
-              <div class="range-head">
-                <label for="variationRange" class="control-label">Colour variation</label>
-                <output id="variationOut" for="variationRange">9%</output>
-              </div>
-              <input type="range" id="variationRange" min="0" max="30" step="1" value="9">
-              <p class="hint" id="variationHint">Slight tone shifts between pieces.</p>
-            </div>
-
-            <div class="control wood-only" id="grainDirControl">
-              <span class="control-label" id="grainDirLabel">Grain direction</span>
-              <div class="seg seg-2" id="grainDirSeg" role="group" aria-labelledby="grainDirLabel">
-                <button type="button" data-dir="horizontal">Horizontal</button>
-                <button type="button" data-dir="vertical">Vertical</button>
-              </div>
-            </div>
-
-            <div class="control stone-only" id="specControl" hidden>
-              <label class="switch">
-                <input type="checkbox" id="specEdge">
-                <span class="switch-track" aria-hidden="true"></span>
-                <span class="switch-text"><b>Specular edge</b><small>Polished bevel highlight on every tile</small></span>
-              </label>
-              <div class="range-head range-sub">
-                <label for="specStrengthRange" class="control-label">Edge shine</label>
-                <output id="specStrengthOut" for="specStrengthRange">55%</output>
-              </div>
-              <input type="range" id="specStrengthRange" min="0" max="100" step="1" value="55">
-            </div>
-          </div>
-        </section>
-      </form>
-
       <div class="output">
         <section class="stage-panel" aria-labelledby="stageMaterial">
           <div class="stage-head">
@@ -228,6 +79,157 @@
             <p class="stage-time" id="stageTime"></p>
           </div>
         </section>
+      </div>
+
+      <div class="settings">
+        <form class="controls" id="controls" autocomplete="off" novalidate>
+          <!-- 01 pattern -->
+          <section class="panel">
+            <header class="panel-head">
+              <span class="panel-num">01</span>
+              <div class="panel-title"><h2>Pattern</h2><p>Bond and module size</p></div>
+            </header>
+            <div class="panel-body">
+              <div class="control">
+                <span class="control-label" id="bondLabel">Bond</span>
+                <div class="seg seg-3" id="layoutSeg" role="group" aria-labelledby="bondLabel">
+                  <button type="button" data-layout="stack">Stack</button>
+                  <button type="button" data-layout="staggered">Staggered</button>
+                  <button type="button" data-layout="random">Random</button>
+                </div>
+                <p class="hint" id="layoutHint"></p>
+              </div>
+              <div class="control">
+                <span class="control-label">Module size</span>
+                <div class="input-pair">
+                  <label class="num-field"><span>Width</span><input id="tileW" type="number" min="1" max="2000" step="1" inputmode="numeric" value="180" aria-label="Module width in centimetres"><em>cm</em></label>
+                  <label class="num-field"><span>Height</span><input id="tileH" type="number" min="1" max="2000" step="1" inputmode="numeric" value="20" aria-label="Module height in centimetres"><em>cm</em></label>
+                </div>
+                <div class="input-pair">
+                  <label class="num-field"><span>Across</span><input id="cols" type="number" min="1" max="40" step="1" inputmode="numeric" value="2" aria-label="Modules across the texture"><em>pcs</em></label>
+                  <label class="num-field"><span>Down</span><input id="rows" type="number" min="1" max="40" step="1" inputmode="numeric" value="8" aria-label="Rows of modules in the texture"><em>rows</em></label>
+                </div>
+                <p class="hint" id="patternHint"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 joints -->
+          <section class="panel">
+            <header class="panel-head">
+              <span class="panel-num">02</span>
+              <div class="panel-title"><h2>Joints</h2><p>Divider colour and width</p></div>
+            </header>
+            <div class="panel-body">
+              <div class="control">
+                <div class="range-head">
+                  <label for="jointRange" class="control-label">Divider width</label>
+                  <output id="jointOut" for="jointRange">2 px</output>
+                </div>
+                <input type="range" id="jointRange" min="0" max="24" step="0.5" value="2">
+                <p class="hint">Shown at 1024 px and scaled with the output size.</p>
+              </div>
+              <div class="control">
+                <label class="color-field" for="jointColor">
+                  <span class="control-label">Divider colour</span>
+                  <span class="color-chip"><input type="color" id="jointColor" value="#2b2118"><code id="jointHex">#2B2118</code></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 surface -->
+          <section class="panel">
+            <header class="panel-head">
+              <span class="panel-num">03</span>
+              <div class="panel-title"><h2>Surface</h2><p>Material, tone and finish</p></div>
+            </header>
+            <div class="panel-body">
+              <div class="control">
+                <span class="control-label" id="familyLabel">Material family</span>
+                <div class="seg seg-2" id="familySeg" role="group" aria-labelledby="familyLabel">
+                  <button type="button" data-family="wood">Wood</button>
+                  <button type="button" data-family="stone">Stone &amp; tile</button>
+                </div>
+              </div>
+
+              <div class="control">
+                <span class="control-label">Quick mixes</span>
+                <div class="preset-grid" id="presetGrid" role="group" aria-label="Quick material mixes"></div>
+              </div>
+
+              <div class="control">
+                <span class="control-label" id="styleLabel">Grain</span>
+                <div class="style-grid" id="styleGrid" role="group" aria-labelledby="styleLabel"></div>
+              </div>
+
+              <div class="control color-row">
+                <label class="color-field" for="baseColor">
+                  <span class="control-label">Base colour</span>
+                  <span class="color-chip"><input type="color" id="baseColor" value="#b98a56"><code id="baseHex">#B98A56</code></span>
+                </label>
+                <label class="color-field" for="veinColor" id="veinField">
+                  <span class="control-label">Vein colour</span>
+                  <span class="color-chip"><input type="color" id="veinColor" value="#b08d4f"><code id="veinHex">#B08D4F</code></span>
+                </label>
+              </div>
+
+              <div class="control">
+                <div class="range-head">
+                  <label for="intensityRange" class="control-label" id="intensityLabel">Grain intensity</label>
+                  <output id="intensityOut" for="intensityRange">64%</output>
+                </div>
+                <input type="range" id="intensityRange" min="0" max="100" step="1" value="64">
+              </div>
+
+              <div class="control wood-only" id="knotsControl">
+                <div class="range-head">
+                  <label for="knotsRange" class="control-label">Knotting</label>
+                  <output id="knotsOut" for="knotsRange">24%</output>
+                </div>
+                <input type="range" id="knotsRange" min="0" max="100" step="1" value="24">
+              </div>
+
+              <div class="control stone-only" id="veinWidthControl" hidden>
+                <div class="range-head">
+                  <label for="veinWidthRange" class="control-label">Vein thickness</label>
+                  <output id="veinWidthOut" for="veinWidthRange">48%</output>
+                </div>
+                <input type="range" id="veinWidthRange" min="0" max="100" step="1" value="48">
+              </div>
+
+              <div class="control">
+                <div class="range-head">
+                  <label for="variationRange" class="control-label">Colour variation</label>
+                  <output id="variationOut" for="variationRange">9%</output>
+                </div>
+                <input type="range" id="variationRange" min="0" max="30" step="1" value="9">
+                <p class="hint" id="variationHint">Slight tone shifts between pieces.</p>
+              </div>
+
+              <div class="control wood-only" id="grainDirControl">
+                <span class="control-label" id="grainDirLabel">Grain direction</span>
+                <div class="seg seg-2" id="grainDirSeg" role="group" aria-labelledby="grainDirLabel">
+                  <button type="button" data-dir="horizontal">Horizontal</button>
+                  <button type="button" data-dir="vertical">Vertical</button>
+                </div>
+              </div>
+
+              <div class="control stone-only" id="specControl" hidden>
+                <label class="switch">
+                  <input type="checkbox" id="specEdge">
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="switch-text"><b>Specular edge</b><small>Polished bevel highlight on every tile</small></span>
+                </label>
+                <div class="range-head range-sub">
+                  <label for="specStrengthRange" class="control-label">Edge shine</label>
+                  <output id="specStrengthOut" for="specStrengthRange">55%</output>
+                </div>
+                <input type="range" id="specStrengthRange" min="0" max="100" step="1" value="55">
+              </div>
+            </div>
+          </section>
+        </form>
 
         <section class="export-panel" aria-labelledby="exportTitle">
           <h2 class="sr-only" id="exportTitle">Download</h2>
