@@ -58,6 +58,20 @@ function convertDim(v, to) {
   return roundTo(v * u.factor, u.round);
 }
 
+function dimTag(v) {
+  return String(Math.round(v * 100) / 100);
+}
+
+// Downloads are named with the real-world size of one module and of the
+// whole pattern, e.g. "...-24x12in - 72x48in-seed12.jpg".
+function exportFileName(format = state.format) {
+  const cfg = activeCfg();
+  const u = unitInfo();
+  const tile = `${dimTag(cfg.tileW)}x${dimTag(cfg.tileH)}${u.dim}`;
+  const total = `${dimTag(cfg.tileW * cfg.cols)}x${dimTag(cfg.tileH * cfg.rows)}${u.dim}`;
+  return `quicktextures-${state.family}-${cfg.style}-${tile} - ${total}-seed${state.seed}.${FORMAT_EXT[format]}`;
+}
+
 const state = {
   family: 'wood',
   unit: 'metric',
@@ -235,7 +249,9 @@ function updateLabels(res) {
   if (cfg.layout === 'random') hint += ' Across is the nominal number of planks per course.';
   el.patternHint.textContent = hint;
 
-  el.exportHint.textContent = `${p.W} × ${p.H} px · ${FORMAT_LABEL[state.format]} · seamless · seed ${state.seed}`;
+  const fileName = exportFileName();
+  el.exportHint.textContent = `Saves as ${fileName}`;
+  el.downloadBtn.title = fileName;
   el.downloadBtn.textContent = `Download ${FORMAT_LABEL[state.format]}`;
   el.downloadBtn.classList.remove('is-saved');
   el.qualityRow.hidden = state.format === 'png';
@@ -461,7 +477,7 @@ async function download() {
   });
   if (!blob) { announce('Export failed in this browser.'); return; }
 
-  const name = `quicktextures-${state.family}-${cfg.style}-${outW}x${outH}-seed${state.seed}.${FORMAT_EXT[fmt]}`;
+  const name = exportFileName(fmt);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -699,8 +715,9 @@ el.formatSeg.addEventListener('click', (e) => {
   el.qualityRow.hidden = state.format === 'png';
   el.downloadBtn.textContent = `Download ${FORMAT_LABEL[state.format]}`;
   if (current) {
-    const p = patternDimensions(activeCfg(), state.size);
-    el.exportHint.textContent = `${p.W} × ${p.H} px · ${FORMAT_LABEL[state.format]} · seamless · seed ${state.seed}`;
+    const fileName = exportFileName();
+    el.exportHint.textContent = `Saves as ${fileName}`;
+    el.downloadBtn.title = fileName;
   }
 });
 

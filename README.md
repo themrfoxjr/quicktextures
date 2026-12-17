@@ -53,8 +53,11 @@ Quicktiles and JPG Converter.
   those small screens the preview slides out of the way once the download panel
   comes into reach (or when you tap the chevron in the stage header), and a
   **Show preview** pill brings it back; scrolling up shows it again automatically.
-- **Download** — PNG (lossless), JPG or WebP (with a quality slider), named
-  `quicktextures-<family>-<style>-<w>x<h>-seed<seed>.<ext>`.
+- **Download** — PNG (lossless), JPG or WebP (with a quality slider). Files are
+  named with the real-world size of one module and of the whole pattern in the
+  active unit, e.g. `quicktextures-stone-network-24x12in - 72x48in-seed12.jpg`
+  for a 24 × 12 in tile with 3 across and 4 down. The export panel shows the
+  exact filename before you download.
 
 Everything runs on the visitor's machine with the Canvas API. The only network
 requests are the two Google Fonts stylesheets.
