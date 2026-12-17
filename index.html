@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261217a">
 </head>
 <body>
   <header class="topbar">
@@ -105,10 +105,16 @@
                 <p class="hint" id="layoutHint"></p>
               </div>
               <div class="control">
-                <span class="control-label">Module size</span>
+                <div class="label-row">
+                  <span class="control-label">Module size</span>
+                  <div class="seg seg-compact" id="unitSeg" role="group" aria-label="Measurement units">
+                    <button type="button" data-unit="metric" class="is-active" aria-pressed="true">Metric · cm</button>
+                    <button type="button" data-unit="imperial" aria-pressed="false">Imperial · in</button>
+                  </div>
+                </div>
                 <div class="input-pair">
-                  <label class="num-field"><span>Width</span><input id="tileW" type="number" min="1" max="2000" step="1" inputmode="numeric" value="180" aria-label="Module width in centimetres"><em>cm</em></label>
-                  <label class="num-field"><span>Height</span><input id="tileH" type="number" min="1" max="2000" step="1" inputmode="numeric" value="20" aria-label="Module height in centimetres"><em>cm</em></label>
+                  <label class="num-field"><span>Width</span><input id="tileW" type="number" min="0.5" max="2000" step="0.5" inputmode="decimal" value="180" aria-label="Module width in centimetres"><em id="unitW">cm</em></label>
+                  <label class="num-field"><span>Height</span><input id="tileH" type="number" min="0.5" max="2000" step="0.5" inputmode="decimal" value="20" aria-label="Module height in centimetres"><em id="unitH">cm</em></label>
                 </div>
                 <div class="input-pair">
                   <label class="num-field"><span>Across</span><input id="cols" type="number" min="1" max="40" step="1" inputmode="numeric" value="2" aria-label="Modules across the texture"><em>pcs</em></label>
@@ -290,6 +296,6 @@
   <p class="sr-only" id="liveStatus" aria-live="polite"></p>
   <noscript><p class="noscript">Quicktextures needs JavaScript to generate and export textures in your browser.</p></noscript>
 
-  <script type="module" src="app.js?v=20261216c"></script>
+  <script type="module" src="app.js?v=20261217a"></script>
 </body>
 </html>

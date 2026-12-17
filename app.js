@@ -5,7 +5,7 @@ import {
   STONE_PRESETS,
   renderTexture,
   patternDimensions,
-} from './engine.js?v=20261216c';
+} from './engine.js?v=20261217a';
 
 /* ---------------- defaults & samples ---------------- */
 
@@ -25,9 +25,9 @@ const DEFAULTS = {
 };
 
 const SAMPLES = {
-  oak:     { family: 'wood',  preset: 'honey-oak', layout: 'random',    tileW: 180, tileH: 22, cols: 2, rows: 7, joint: 2, jointColor: '#241b13' },
-  carrara: { family: 'stone', preset: 'carrara',   layout: 'stack',     tileW: 60,  tileH: 60, cols: 3, rows: 3, joint: 5, jointColor: '#bcb6a8' },
-  nero:    { family: 'stone', preset: 'nero',      layout: 'staggered', tileW: 60,  tileH: 30, cols: 4, rows: 6, joint: 4, jointColor: '#2b2b2d', specEdge: true, specStrength: 72 },
+  oak:     { family: 'wood',  preset: 'honey-oak', layout: 'random',    tileW: 180, tileH: 22, cols: 2, rows: 7, joint: 2, jointColor: '#241b13', imperial: { tileW: 72, tileH: 9 } },
+  carrara: { family: 'stone', preset: 'carrara',   layout: 'stack',     tileW: 60,  tileH: 60, cols: 3, rows: 3, joint: 5, jointColor: '#bcb6a8', imperial: { tileW: 24, tileH: 24 } },
+  nero:    { family: 'stone', preset: 'nero',      layout: 'staggered', tileW: 60,  tileH: 30, cols: 4, rows: 6, joint: 4, jointColor: '#2b2b2d', specEdge: true, specStrength: 72, imperial: { tileW: 24, tileH: 12 } },
 };
 
 const LAYOUT_NAMES = { stack: 'Stack', staggered: 'Staggered', random: 'Random stack' };
@@ -40,8 +40,27 @@ const FORMAT_LABEL = { png: 'PNG', jpeg: 'JPG', webp: 'WebP' };
 const FORMAT_MIME = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' };
 const FORMAT_EXT = { png: 'png', jpeg: 'jpg', webp: 'webp' };
 
+// Module sizes are stored in the unit currently selected. Switching units
+// converts both families so the physical size of the pattern is preserved.
+// `factor` is what a value in the other unit is multiplied by to become this unit.
+const UNITS = {
+  metric:   { key: 'metric',   dim: 'cm', unitName: 'centimetres', step: 0.5, min: 0.5, max: 2000, round: 0.5, factor: 2.54 },
+  imperial: { key: 'imperial', dim: 'in', unitName: 'inches',      step: 0.1, min: 0.1, max: 800,  round: 0.1, factor: 1 / 2.54 },
+};
+const unitInfo = () => UNITS[state.unit];
+
+function roundTo(v, step) {
+  return Math.round(Math.round(v / step) * step * 100) / 100;
+}
+
+function convertDim(v, to) {
+  const u = UNITS[to];
+  return roundTo(v * u.factor, u.round);
+}
+
 const state = {
   family: 'wood',
+  unit: 'metric',
   wood: { ...DEFAULTS.wood },
   stone: { ...DEFAULTS.stone },
   seed: 12,
@@ -56,6 +75,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const el = {
   layoutSeg: $('layoutSeg'), layoutHint: $('layoutHint'),
+  unitSeg: $('unitSeg'), unitW: $('unitW'), unitH: $('unitH'),
   tileW: $('tileW'), tileH: $('tileH'), cols: $('cols'), rows: $('rows'), patternHint: $('patternHint'),
   jointRange: $('jointRange'), jointOut: $('jointOut'), jointColor: $('jointColor'), jointHex: $('jointHex'),
   familySeg: $('familySeg'), presetGrid: $('presetGrid'), styleGrid: $('styleGrid'), styleLabel: $('styleLabel'),
@@ -121,8 +141,11 @@ function buildSampleCfg(key) {
   const s = SAMPLES[key];
   const cfg = { ...DEFAULTS[s.family] };
   const preset = presetsFor(s.family).find((p) => p.id === s.preset);
+  const dims = state.unit === 'imperial' && s.imperial
+    ? s.imperial
+    : { tileW: s.tileW, tileH: s.tileH };
   Object.assign(cfg, presetPatch(s.family, preset), {
-    layout: s.layout, tileW: s.tileW, tileH: s.tileH, cols: s.cols, rows: s.rows,
+    layout: s.layout, tileW: dims.tileW, tileH: dims.tileH, cols: s.cols, rows: s.rows,
     joint: s.joint, jointColor: s.jointColor, preset: s.preset,
   });
   if (s.specEdge !== undefined) { cfg.specEdge = s.specEdge; cfg.specStrength = s.specStrength; }
@@ -205,7 +228,10 @@ function updateLabels(res) {
     ? `${state.size} px export · preview drawn in ${Math.max(1, Math.round(res.ms))} ms`
     : `${state.size} px long side · drawn in ${Math.max(1, Math.round(res.ms))} ms`;
 
-  let hint = `Pattern ${fmtNum(cfg.tileW * cfg.cols)} × ${fmtNum(cfg.tileH * cfg.rows)} cm → ${p.W} × ${p.H} px tile from ${cfg.cols} × ${cfg.rows} modules.`;
+  const u = unitInfo();
+  const patW = cfg.tileW * cfg.cols, patH = cfg.tileH * cfg.rows;
+  const feet = state.unit === 'imperial' ? ` (${fmtNum(patW / 12)} × ${fmtNum(patH / 12)} ft)` : '';
+  let hint = `Pattern ${fmtNum(patW)} × ${fmtNum(patH)} ${u.dim}${feet} → ${p.W} × ${p.H} px tile from ${cfg.cols} × ${cfg.rows} modules.`;
   if (cfg.layout === 'random') hint += ' Across is the nominal number of planks per course.';
   el.patternHint.textContent = hint;
 
@@ -313,12 +339,26 @@ function syncSurfaceControls() {
   syncOutputs();
 }
 
+function syncUnitControls() {
+  const u = unitInfo();
+  setSeg(el.unitSeg, 'unit', state.unit);
+  [el.tileW, el.tileH].forEach((input) => {
+    input.step = String(u.step);
+    input.min = String(u.min);
+    input.max = String(u.max);
+    input.setAttribute('aria-label', `Module ${input === el.tileW ? 'width' : 'height'} in ${u.unitName}`);
+  });
+  el.unitW.textContent = u.dim;
+  el.unitH.textContent = u.dim;
+}
+
 function syncControls() {
   const family = state.family;
   const cfg = activeCfg();
 
   setSeg(el.familySeg, 'family', family);
   setSeg(el.layoutSeg, 'layout', cfg.layout);
+  syncUnitControls();
 
   el.tileW.value = cfg.tileW;
   el.tileH.value = cfg.tileH;
@@ -345,6 +385,19 @@ function markCustom() {
   markActive(el.presetGrid, 'preset', '');
 }
 
+function switchUnit(unit) {
+  if (unit === state.unit || !UNITS[unit]) return;
+  for (const family of ['wood', 'stone']) {
+    const c = state[family];
+    c.tileW = convertDim(c.tileW, unit);
+    c.tileH = convertDim(c.tileH, unit);
+  }
+  state.unit = unit;
+  syncControls();
+  scheduleRender();
+  announce(unit === 'imperial' ? 'Switched to imperial units: inches.' : 'Switched to metric units: centimetres.');
+}
+
 function switchFamily(family) {
   if (family === state.family) return;
   state.family = family;
@@ -361,6 +414,14 @@ function loadSample(key) {
   scheduleRender();
   announce(`Loaded ${key} example.`);
   el.stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function readDim(input) {
+  if (input.value.trim() === '') return null;
+  const v = Number(input.value);
+  if (!Number.isFinite(v)) return null;
+  const u = unitInfo();
+  return Math.min(u.max, Math.max(u.min, roundTo(v, u.step)));
 }
 
 function readInt(input, min, max) {
@@ -490,7 +551,22 @@ el.layoutSeg.addEventListener('click', (e) => {
   scheduleRender();
 });
 
-[[el.tileW, 'tileW', 1, 2000], [el.tileH, 'tileH', 1, 2000], [el.cols, 'cols', 1, 40], [el.rows, 'rows', 1, 40]].forEach(([input, key, min, max]) => {
+[[el.tileW, 'tileW'], [el.tileH, 'tileH']].forEach(([input, key]) => {
+  input.addEventListener('input', () => {
+    const v = readDim(input);
+    if (v === null) return;
+    activeCfg()[key] = v;
+    scheduleRender();
+  });
+  input.addEventListener('change', () => {
+    const v = readDim(input);
+    if (v !== null) activeCfg()[key] = v;
+    input.value = activeCfg()[key];
+    scheduleRender();
+  });
+});
+
+[[el.cols, 'cols', 1, 40], [el.rows, 'rows', 1, 40]].forEach(([input, key, min, max]) => {
   input.addEventListener('input', () => {
     const v = readInt(input, min, max);
     if (v === null) return;
@@ -503,6 +579,11 @@ el.layoutSeg.addEventListener('click', (e) => {
     input.value = activeCfg()[key];
     scheduleRender();
   });
+});
+
+el.unitSeg.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-unit]');
+  if (btn) switchUnit(btn.dataset.unit);
 });
 
 el.jointRange.addEventListener('input', () => {

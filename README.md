@@ -10,10 +10,15 @@ Quicktiles and JPG Converter.
 
 ## What it does
 
-- **Pattern** — square or rectangular modules of any size (width × height in cm),
+- **Pattern** — square or rectangular modules of any size (width × height),
   laid as **Stack** (rows and columns), **Staggered** (brick bond, every other row
   shifted by half a module) or **Random** (each course cut into random plank
-  lengths that add up to the full width).
+  lengths that add up to the full width). A **Metric · cm / Imperial · in**
+  switch sets the units: metric steps in 0.5 cm, imperial in 0.1 in, and the
+  pattern readout gives imperial sizes in inches with feet in parentheses.
+  Switching units converts the module sizes of both families, and the header
+  specimens load sensible inch dimensions (72 × 9 in oak, 24 × 24 in Carrara,
+  24 × 12 in Nero) when imperial is active.
 - **Count** — *Across* and *Down* set how many modules the tile contains; the
   texture always closes on whole pieces. In random mode *Across* is the nominal
   number of planks per course.

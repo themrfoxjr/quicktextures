@@ -364,6 +364,14 @@ h1 {
   letter-spacing: -0.005em;
 }
 
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
 .range-head {
   display: flex;
   justify-content: space-between;
@@ -433,6 +441,10 @@ h1 {
   font-weight: 400;
   opacity: 0.6;
 }
+
+/* unit switch beside the Module size label */
+.seg-compact { flex: 0 1 auto; background: #fff; }
+.seg-compact button { padding: 0 10px; font-size: 12px; }
 
 /* numeric fields */
 
